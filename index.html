@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepGuard AI | Security Operations Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0b0f19; color: #e2e8f0; }
+        .tech-font { font-family: 'JetBrains Mono', monospace; }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        .neon-border { border-left: 4px solid #3b82f6; }
+        .led-green { color: #10b981; text-shadow: 0 0 10px rgba(16, 185, 129, 0.7); }
+        .led-red { color: #ef4444; text-shadow: 0 0 10px rgba(239, 68, 68, 0.7); }
+        .led-yellow { color: #f59e0b; text-shadow: 0 0 10px rgba(245, 158, 11, 0.7); }
+
+        .pulse-red { animation: pulseRed 2s infinite; }
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Bar -->
+    <header class="bg-gray-900 border-b border-blue-900 py-4 px-6 shadow-md z-10 relative">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-3 h-3 rounded-full bg-red-500 animate-pulse"></div>
+                <h1 class="text-2xl font-extrabold tracking-widest text-blue-400">DeepGuard<span class="text-white">OS</span></h1>
+            </div>
+            <div class="tech-font text-xs text-gray-400">
+                MODULE: SECURITY_ACCESS_CONTROL | SYS_STATUS: <span class="text-green-400">ONLINE</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="container mx-auto mt-8 px-4 flex-grow grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left: Scanner -->
+        <div class="glass-panel p-6 rounded-lg neon-border lg:col-span-1 flex flex-col">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-2">
+                <h2 class="text-lg font-bold text-gray-200">IDENTITY SCANNER</h2>
+                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+            </div>
+
+            <div class="flex-grow flex flex-col justify-center border-2 border-gray-700 border-dashed rounded bg-gray-800/50 p-4 relative group hover:border-blue-500 transition-colors">
+                <input id="file-upload" type="file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" accept="image/*" onchange="previewImage(event)">
+                <div id="upload-prompt" class="text-center space-y-2">
+                    <svg class="mx-auto h-10 w-10 text-gray-500 group-hover:text-blue-400 transition" stroke="currentColor" fill="none" viewBox="0 0 48 48"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    <p class="text-sm text-gray-400 font-medium tech-font">AWAITING_SUBJECT_DATA</p>
+                </div>
+                <img id="imagePreview" class="hidden absolute inset-0 w-full h-full object-cover rounded shadow-inner" />
+            </div>
+
+            <button onclick="analyzeImage()" id="analyzeBtn" class="mt-6 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded transition-all hidden tech-font tracking-wide uppercase shadow-[0_0_15px_rgba(37,99,235,0.5)]">
+                Initialize Scan Sequence
+            </button>
+            <p id="loadingMsg" class="mt-4 text-center text-blue-400 hidden animate-pulse tech-font text-sm">PROCESSING_NEURAL_NETWORKS...</p>
+        </div>
+
+        <!-- Right: Telemetry & Results -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
+
+            <!-- Alert Banner -->
+            <div id="alertBanner" class="hidden glass-panel p-4 rounded-lg flex items-center shadow-lg transition-all duration-300">
+                <div id="alertIcon" class="mr-4"></div>
+                <div class="flex-grow">
+                    <h3 id="alertTitle" class="text-2xl font-bold uppercase tracking-wide"></h3>
+                    <p id="alertDesc" class="text-sm tech-font"></p>
+                </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Identity Match -->
+                <div class="glass-panel p-4 rounded-lg flex flex-col justify-between">
+                    <p class="text-gray-400 text-xs tech-font mb-1">IDENTITY_MATCH</p>
+                    <p class="text-3xl font-bold" id="res-match">--</p>
+                </div>
+                <!-- Risk Level -->
+                <div id="riskCard" class="glass-panel p-4 rounded-lg flex flex-col justify-between transition-colors duration-300">
+                    <p class="text-gray-400 text-xs tech-font mb-1">THREAT_LEVEL</p>
+                    <p class="text-3xl font-bold uppercase transition-colors" id="res-risk">--</p>
+                </div>
+                <!-- Emotion -->
+                <div class="glass-panel p-4 rounded-lg flex flex-col justify-between">
+                    <p class="text-gray-400 text-xs tech-font mb-1">DETECTED_STATE</p>
+                    <p class="text-2xl font-semibold capitalize" id="res-emotion">--</p>
+                </div>
+                <!-- Age Group -->
+                <div class="glass-panel p-4 rounded-lg flex flex-col justify-between">
+                    <p class="text-gray-400 text-xs tech-font mb-1">ESTIMATED_AGE</p>
+                    <p class="text-2xl font-semibold" id="res-age">--</p>
+                </div>
+            </div>
+
+            <!-- Audit Log Table -->
+            <div class="glass-panel rounded-lg flex-grow flex flex-col overflow-hidden">
+                <div class="bg-gray-800/80 px-5 py-3 border-b border-gray-700 flex justify-between items-center">
+                    <h3 class="text-sm font-bold text-gray-300 tracking-wider">SECURITY AUDIT LOG</h3>
+                    <button onclick="fetchLogs()" class="text-blue-400 hover:text-blue-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg></button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="text-xs text-gray-500 uppercase bg-gray-900/50 tech-font">
+                            <tr>
+                                <th class="px-5 py-3">Timestamp</th>
+                                <th class="px-5 py-3">Age</th>
+                                <th class="px-5 py-3">State</th>
+                                <th class="px-5 py-3">Risk</th>
+                                <th class="px-5 py-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logTableBody" class="divide-y divide-gray-800">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="mt-8 border-t border-gray-800 py-4 text-center text-xs text-gray-600 tech-font">
+        DEEPGUARD AI © 2026 | CLASSIFIED INTERNAL USE ONLY
+    </footer>
+
+    <script>
+        let selectedFile = null;
+
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function(){
+                const output = document.getElementById('imagePreview');
+                output.src = reader.result;
+                output.classList.remove('hidden');
+                document.getElementById('upload-prompt').classList.add('hidden');
+                document.getElementById('analyzeBtn').classList.remove('hidden');
+
+                // reset UI
+                resetUI();
+            };
+            selectedFile = event.target.files[0];
+            reader.readAsDataURL(selectedFile);
+        }
+
+        function resetUI() {
+            document.getElementById('alertBanner').classList.add('hidden');
+            document.getElementById('res-match').innerText = '--';
+            document.getElementById('res-risk').innerText = '--';
+            document.getElementById('res-emotion').innerText = '--';
+            document.getElementById('res-age').innerText = '--';
+
+            const riskCard = document.getElementById('riskCard');
+            riskCard.classList.remove('border', 'border-red-500', 'pulse-red');
+            document.getElementById('res-risk').classList.remove('led-red', 'led-green');
+            document.getElementById('res-match').classList.remove('led-green', 'text-gray-400');
+        }
+
+        async function fetchLogs() {
+            try {
+                const response = await fetch('/logs');
+                const logs = await response.json();
+                const tbody = document.getElementById('logTableBody');
+                tbody.innerHTML = '';
+
+                logs.forEach(log => {
+                    const statusColor = log.auth_status === 'AUTHORIZED' ? 'text-green-400' : 'text-red-400';
+                    const riskColor = log.risk_level === 'HIGH' ? 'text-red-500 font-bold' : 'text-gray-400';
+                    const date = new Date(log.timestamp).toLocaleTimeString();
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-gray-800/50 transition-colors tech-font text-xs';
+                    tr.innerHTML = `
+                        <td class="px-5 py-3 text-gray-400">${date}</td>
+                        <td class="px-5 py-3">${log.age}</td>
+                        <td class="px-5 py-3 capitalize">${log.emotion}</td>
+                        <td class="px-5 py-3 ${riskColor}">${log.risk_level}</td>
+                        <td class="px-5 py-3 ${statusColor}">${log.auth_status}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error("Failed to fetch logs", err);
+            }
+        }
+
+        async function analyzeImage() {
+            if(!selectedFile) return;
+
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+
+            document.getElementById('loadingMsg').classList.remove('hidden');
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('analyzeBtn').classList.add('opacity-50');
+
+            try {
+                const response = await fetch('/analyze', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if(data.status === "success") {
+                    updateDashboard(data);
+                    fetchLogs();
+                } else {
+                    setAlert("SYSTEM ERROR", data.message, "error");
+                }
+            } catch (error) {
+                setAlert("CONNECTION FAILURE", "Failed to communicate with DeepGuard servers.", "error");
+            } finally {
+                document.getElementById('loadingMsg').classList.add('hidden');
+                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('analyzeBtn').classList.remove('opacity-50');
+            }
+        }
+
+        function updateDashboard(data) {
+            // Update Metrics
+            const matchEl = document.getElementById('res-match');
+            matchEl.innerText = data.match_percentage + '%';
+            if(data.match_percentage >= 80) matchEl.classList.add('led-green');
+            else matchEl.classList.add('text-gray-400');
+
+            document.getElementById('res-emotion').innerText = data.emotion;
+            document.getElementById('res-age').innerText = data.age;
+
+            const riskEl = document.getElementById('res-risk');
+            riskEl.innerText = data.risk_level;
+
+            // Handle Anomaly Detection
+            const riskCard = document.getElementById('riskCard');
+            if (data.risk_level === 'HIGH') {
+                riskEl.classList.add('led-red');
+                riskCard.classList.add('border', 'border-red-500', 'pulse-red');
+            } else {
+                riskEl.classList.add('led-green');
+            }
+
+            // Status Banner
+            if (data.auth_status === "AUTHORIZED") {
+                setAlert("ACCESS GRANTED", "Identity verified and criteria met.", "success");
+            } else {
+                setAlert("ACCESS DENIED", `Reason: ${data.auth_status}`, "danger");
+            }
+        }
+
+        function setAlert(title, desc, type) {
+            const banner = document.getElementById('alertBanner');
+            const icon = document.getElementById('alertIcon');
+            const tEl = document.getElementById('alertTitle');
+            const dEl = document.getElementById('alertDesc');
+
+            banner.className = `glass-panel p-4 rounded-lg flex items-center shadow-lg transition-all duration-300 border-l-4`;
+
+            if (type === 'success') {
+                banner.classList.add('border-green-500', 'bg-green-900/20');
+                tEl.className = 'text-2xl font-bold uppercase tracking-wide led-green';
+                icon.innerHTML = `<svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else {
+                banner.classList.add('border-red-600', 'bg-red-900/20');
+                tEl.className = 'text-2xl font-bold uppercase tracking-wide led-red';
+                icon.innerHTML = `<svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                if (type === 'danger') {
+                    banner.classList.add('pulse-red');
+                }
+            }
+
+            tEl.innerText = title;
+            dEl.innerText = desc;
+            banner.classList.remove('hidden');
+        }
+
+        // Init logs on load
+        document.addEventListener('DOMContentLoaded', fetchLogs);
+
+    </script>
+</body>
+</html>

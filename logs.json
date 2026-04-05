@@ -1,0 +1,65 @@
+[
+    {
+        "status": "success",
+        "auth_status": "AUTHORIZED",
+        "match_percentage": 100.0,
+        "risk_level": "LOW",
+        "age": "30-39",
+        "emotion": "happy",
+        "timestamp": "2026-04-05T20:31:31.416228"
+    },
+    {
+        "status": "success",
+        "auth_status": "UNAUTHORIZED (AGE RESTRICTION)",
+        "match_percentage": 49.59,
+        "risk_level": "LOW",
+        "age": "3-9",
+        "emotion": "happy",
+        "timestamp": "2026-04-05T20:30:52.934377"
+    },
+    {
+        "status": "success",
+        "auth_status": "UNAUTHORIZED",
+        "match_percentage": 50.14,
+        "risk_level": "LOW",
+        "age": "20-29",
+        "emotion": "neutral",
+        "timestamp": "2026-04-05T20:29:27.546406"
+    },
+    {
+        "status": "success",
+        "auth_status": "UNAUTHORIZED",
+        "match_percentage": 59.31,
+        "risk_level": "LOW",
+        "age": "30-39",
+        "emotion": "happy",
+        "timestamp": "2026-04-05T20:29:23.031207"
+    },
+    {
+        "status": "success",
+        "auth_status": "UNAUTHORIZED",
+        "match_percentage": 50.14,
+        "risk_level": "LOW",
+        "age": "20-29",
+        "emotion": "neutral",
+        "timestamp": "2026-04-05T20:27:25.559835"
+    },
+    {
+        "status": "success",
+        "auth_status": "UNAUTHORIZED",
+        "match_percentage": 59.31,
+        "risk_level": "LOW",
+        "age": "30-39",
+        "emotion": "happy",
+        "timestamp": "2026-04-05T20:27:20.196240"
+    },
+    {
+        "status": "success",
+        "auth_status": "UNAUTHORIZED",
+        "match_percentage": 59.31,
+        "risk_level": "LOW",
+        "age": "30-39",
+        "emotion": "happy",
+        "timestamp": "2026-04-05T20:26:46.919814"
+    }
+]
